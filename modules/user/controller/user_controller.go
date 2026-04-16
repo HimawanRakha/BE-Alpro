@@ -1,15 +1,16 @@
 package controller
 
 import (
+	"errors"
 	"net/http"
 
+	"github.com/Caknoooo/go-pagination"
 	"github.com/Mobilizes/materi-be-alpro/modules/user/dto"
 	"github.com/Mobilizes/materi-be-alpro/modules/user/query"
 	"github.com/Mobilizes/materi-be-alpro/modules/user/service"
 	"github.com/Mobilizes/materi-be-alpro/modules/user/validation"
 	"github.com/Mobilizes/materi-be-alpro/pkg/constants"
 	"github.com/Mobilizes/materi-be-alpro/pkg/utils"
-	"github.com/Caknoooo/go-pagination"
 	"github.com/gin-gonic/gin"
 	"github.com/samber/do"
 	"gorm.io/gorm"
@@ -21,6 +22,7 @@ type (
 		GetAllUser(ctx *gin.Context)
 		Update(ctx *gin.Context)
 		Delete(ctx *gin.Context)
+		GetByID(ctx *gin.Context)
 	}
 
 	userController struct {
@@ -109,4 +111,27 @@ func (c *userController) Delete(ctx *gin.Context) {
 
 	res := utils.BuildResponseSuccess(dto.MESSAGE_SUCCESS_DELETE_USER, nil)
 	ctx.JSON(http.StatusOK, res)
+
 }
+
+func (c *userController) GetByID(ctx *gin.Context) {
+	userId := ctx.Param("id")
+
+	// Panggil service yang sudah ada untuk mengambil data berdasarkan ID
+	result, err := c.userService.GetUserById(ctx.Request.Context(), userId)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			res := utils.BuildResponseFailed("User tidak ditemukan", err.Error(), nil)
+			ctx.JSON(http.StatusNotFound, res) // Return HTTP 404
+			return
+		}
+		res := utils.BuildResponseFailed(dto.MESSAGE_FAILED_GET_USER, err.Error(), nil)
+		ctx.JSON(http.StatusInternalServerError, res) // Return HTTP 500
+		return
+	}
+
+	res := utils.BuildResponseSuccess(dto.MESSAGE_SUCCESS_GET_USER, result)
+	ctx.JSON(http.StatusOK, res)
+}
+
+

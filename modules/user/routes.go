@@ -19,5 +19,8 @@ func RegisterRoutes(server *gin.Engine, injector *do.Injector) {
 		userRoutes.GET("/me", middlewares.Authenticate(jwtService), userController.Me)
 		userRoutes.PUT("/:id", middlewares.Authenticate(jwtService), userController.Update)
 		userRoutes.DELETE("/:id", middlewares.Authenticate(jwtService), userController.Delete)
+		userRoutes.GET("/:id", middlewares.Authenticate(jwtService), userController.GetByID) // Route baru untuk GetByID
 	}
+
+
 }
